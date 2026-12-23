@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details | ROZEE.PK</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-slate-50 font-sans text-slate-800">
+
+<header class="border-b bg-white">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+        <a href="index.html" class="text-3xl font-extrabold text-blue-700">
+            ROZEE<span class="text-orange-500">.PK</span>
+        </a>
+
+        <nav class="flex gap-5 text-sm font-semibold">
+            <a href="index.html">Home</a>
+            <a href="jobs.html" class="text-blue-700">Find Jobs</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </div>
+</header>
+
+<main class="mx-auto max-w-4xl px-5 py-10">
+
+    <a href="jobs.html" class="font-semibold text-blue-700 hover:underline">
+        ← Back to Jobs
+    </a>
+
+    <div id="jobDetails" class="mt-6 rounded-xl border bg-white p-8">
+        <p class="text-slate-500">Loading job details...</p>
+    </div>
+
+</main>
+
+<footer class="mt-10 bg-white px-5 py-6 text-center text-sm text-slate-500">
+    This is my job portal assignment
+</footer>
+
+<script>
+    async function loadJobDetails() {
+        const container = document.getElementById("jobDetails");
+
+        const params = new URLSearchParams(window.location.search);
+        const jobId = params.get("id");
+
+        if (!jobId) {
+            container.textContent = "Job ID is missing. Please select a job again.";
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/jobs/" + encodeURIComponent(jobId));
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Job not found");
+            }
+
+            const job = result.job;
+
+            container.innerHTML = `
+                <h1 class="text-3xl font-bold text-blue-700">
+                    ${escapeHTML(job.title)}
+                </h1>
+
+                <p class="mt-3 text-lg font-semibold">
+                    ${escapeHTML(job.company)}
+                </p>
+
+                <p class="mt-2 text-slate-500">
+                    ${escapeHTML(job.location)}
+                </p>
+
+                <div class="mt-5 flex flex-wrap gap-3">
+                    <span class="rounded-full bg-blue-50 px-4 py-2 text-sm text-blue-700">
+                        ${escapeHTML(job.category)}
+                    </span>
+
+                    <span class="rounded-full bg-slate-100 px-4 py-2 text-sm">
+                        ${escapeHTML(job.jobType)}
+                    </span>
+                </div>
+
+                <div class="mt-8 border-t pt-6">
+                    <h2 class="text-xl font-bold">Salary</h2>
+                    <p class="mt-2">${escapeHTML(job.salary)}</p>
+                </div>
+
+                <div class="mt-8 border-t pt-6">
+                    <h2 class="text-xl font-bold">Job Description</h2>
+                    <p class="mt-3 leading-7 text-slate-600 whitespace-pre-line">
+                        ${escapeHTML(job.description)}
+                    </p>
+                </div>
+
+                <a href="jobs.html"
+                   class="mt-8 inline-block rounded-md bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">
+                    Back to Jobs
+                </a>
+            `;
+
+        } catch (error) {
+            container.textContent = "Error: " + error.message;
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value || "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    loadJobDetails();
+</script>
+
+</body>
+</html>

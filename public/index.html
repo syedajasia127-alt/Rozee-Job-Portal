@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROZEE.PK | Find Jobs</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-slate-50 font-sans text-slate-800">
+
+<header class="border-b bg-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5">
+
+        <a href="index.html" class="text-3xl font-extrabold text-blue-700">
+            ROZEE<span class="text-orange-500">.PK</span>
+        </a>
+
+        <nav class="flex flex-wrap items-center gap-5 text-sm font-semibold">
+            <a href="index.html" class="text-blue-700">Home</a>
+            <a href="jobs.html">Find Jobs</a>
+            <a href="login.html">Login</a>
+            <a href="register.html">Register</a>
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- Hero Section -->
+    <section class="bg-blue-800 px-5 py-16 text-white md:py-20">
+
+        <div class="mx-auto max-w-5xl text-center">
+
+            <h1 class="text-3xl font-bold md:text-5xl">
+                Find Your Dream Job
+            </h1>
+
+            <p class="mx-auto mt-4 max-w-2xl text-blue-100">
+                Explore job opportunities and take the next step in your career.
+            </p>
+
+            <form action="jobs.html" method="GET"
+                  class="mx-auto mt-8 grid max-w-4xl gap-3 rounded-xl bg-white p-4 text-left shadow-lg md:grid-cols-3">
+
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Job title or keyword"
+                    class="min-w-0 rounded-md border border-slate-300 px-4 py-3 text-slate-800"
+                >
+
+                <input
+                    type="text"
+                    name="city"
+                    placeholder="City or location"
+                    class="min-w-0 rounded-md border border-slate-300 px-4 py-3 text-slate-800"
+                >
+
+                <button type="submit"
+                        class="rounded-md bg-orange-500 px-5 py-3 font-bold text-white hover:bg-orange-600">
+                    Search Jobs
+                </button>
+
+            </form>
+
+            <a href="jobs.html"
+               class="mt-5 inline-block text-sm font-semibold underline underline-offset-4">
+                Advanced Search
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="mx-auto max-w-6xl px-5 py-12">
+
+        <h2 class="text-2xl font-bold">Explore Job Categories</h2>
+
+        <p class="mt-2 text-slate-500">
+            Browse opportunities in popular fields.
+        </p>
+
+        <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+            <a href="jobs.html?category=IT"
+               class="rounded-xl border bg-white p-6 shadow-sm hover:shadow-md">
+                <h3 class="text-lg font-bold text-blue-700">IT & Software</h3>
+                <p class="mt-2 text-sm text-slate-500">Software and technology jobs</p>
+            </a>
+
+            <a href="jobs.html?category=Marketing"
+               class="rounded-xl border bg-white p-6 shadow-sm hover:shadow-md">
+                <h3 class="text-lg font-bold text-blue-700">Marketing</h3>
+                <p class="mt-2 text-sm text-slate-500">Marketing and digital media</p>
+            </a>
+
+            <a href="jobs.html?category=Finance"
+               class="rounded-xl border bg-white p-6 shadow-sm hover:shadow-md">
+                <h3 class="text-lg font-bold text-blue-700">Finance</h3>
+                <p class="mt-2 text-sm text-slate-500">Accounts and finance careers</p>
+            </a>
+
+            <a href="jobs.html?category=Design"
+               class="rounded-xl border bg-white p-6 shadow-sm hover:shadow-md">
+                <h3 class="text-lg font-bold text-blue-700">Design</h3>
+                <p class="mt-2 text-sm text-slate-500">Creative and design jobs</p>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Featured Jobs -->
+    <section class="mx-auto max-w-6xl px-5 pb-14">
+
+        <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-bold">Featured Jobs</h2>
+            <span id="jobCount" class="text-sm text-slate-500">Loading...</span>
+        </div>
+
+        <div id="featuredJobs" class="mt-6 grid gap-5 md:grid-cols-2">
+            <p class="text-slate-500">Loading jobs...</p>
+        </div>
+
+        <a href="jobs.html"
+           class="mt-7 inline-block font-semibold text-blue-700 hover:underline">
+            View All Jobs →
+        </a>
+
+    </section>
+
+</main>
+
+<footer class="bg-white px-5 py-6 text-center text-sm text-slate-500">
+    © This is Job Portal Assignment
+</footer>
+
+<script>
+
+async function loadFeaturedJobs() {
+
+    const container = document.getElementById("featuredJobs");
+    const count = document.getElementById("jobCount");
+
+    try {
+
+        const response = await fetch("/api/jobs");
+
+        if (!response.ok) {
+            throw new Error("Jobs could not load");
+        }
+
+        const result = await response.json();
+
+        const jobs = result.jobs || [];
+
+        count.textContent = jobs.length + " Jobs Available";
+
+        container.innerHTML = "";
+
+        if (jobs.length === 0) {
+            container.textContent = "No jobs available currently.";
+            return;
+        }
+
+        // Show latest 4 jobs
+        jobs.slice(0, 4).forEach(job => {
+
+            const article = document.createElement("article");
+            article.className = "rounded-xl border bg-white p-6 shadow-sm";
+
+            const title = document.createElement("h3");
+            title.className = "text-lg font-bold text-blue-700";
+            title.textContent = job.title;
+
+            const company = document.createElement("p");
+            company.className = "mt-2 text-slate-600";
+            company.textContent = job.company;
+
+            const location = document.createElement("p");
+            location.className = "mt-1 text-sm text-slate-500";
+            location.textContent = job.location + ", Pakistan";
+
+            const salary = document.createElement("p");
+            salary.className = "mt-3 text-sm font-semibold";
+            salary.textContent = "Salary: " + (job.salary || "Not specified");
+
+            const link = document.createElement("a");
+            link.href = "details.html?id=" + encodeURIComponent(job._id);
+            link.className = "mt-5 inline-block rounded-md bg-blue-700 px-5 py-2 text-white hover:bg-blue-800";
+            link.textContent = "View Job";
+
+            article.append(title, company, location, salary, link);
+
+            container.appendChild(article);
+
+        });
+
+    } catch (error) {
+
+        count.textContent = "Unable to load jobs";
+        container.textContent = "Please check your server and refresh the page.";
+
+        console.error(error);
+
+    }
+
+}
+
+loadFeaturedJobs();
+
+</script>
+
+</body>
+</html>

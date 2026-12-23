@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Jobs | ROZEE.PK</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-slate-50 font-sans text-slate-800">
+
+    <!-- Header -->
+    <header class="border-b bg-white">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5">
+
+            <a href="index.html" class="text-3xl font-extrabold text-blue-700">
+                ROZEE<span class="text-orange-500">.PK</span>
+            </a>
+
+            <nav class="flex flex-wrap items-center gap-5 text-sm font-semibold">
+                <a href="index.html" class="hover:text-blue-700">Home</a>
+                <a href="jobs.html" class="text-blue-700">Find Jobs</a>
+                <a href="login.html" class="hover:text-blue-700">Login</a>
+                <a href="register.html" class="hover:text-blue-700">Register</a>
+
+                <form action="/api/users/logout" method="POST">
+                    <button type="submit"
+                        class="rounded-md bg-orange-500 px-4 py-2 text-white hover:bg-orange-600">
+                        Logout
+                    </button>
+                </form>
+            </nav>
+
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-5 py-10">
+
+        <!-- Page Heading -->
+        <h1 class="text-3xl font-bold">Search Jobs</h1>
+        <p class="mt-2 text-slate-500">Explore available job opportunities.</p>
+
+        <!-- Search Form -->
+        <form id="searchForm"
+            class="mt-7 grid gap-3 rounded-xl border bg-white p-5 shadow-sm md:grid-cols-3">
+
+            <input
+                type="text"
+                id="keyword"
+                placeholder="Job title or keyword"
+                class="rounded-md border border-slate-300 px-4 py-3 outline-blue-600">
+
+            <input
+                type="text"
+                id="city"
+                placeholder="City or location"
+                class="rounded-md border border-slate-300 px-4 py-3 outline-blue-600">
+
+            <button type="submit"
+                class="rounded-md bg-blue-700 px-5 py-3 font-bold text-white hover:bg-blue-800">
+                Search
+            </button>
+
+        </form>
+
+        <!-- Jobs Section -->
+        <div class="mt-9 grid gap-6 md:grid-cols-4">
+
+            <!-- Filters -->
+            <aside class="h-fit rounded-xl border bg-white p-5">
+
+                <h2 class="text-xl font-bold">Filter Jobs</h2>
+
+                <h3 class="mb-3 mt-6 font-semibold">Job Category</h3>
+
+                <div class="space-y-3">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" class="categoryFilter" value="IT">
+                        IT & Software
+                    </label>
+
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" class="categoryFilter" value="Marketing">
+                        Marketing
+                    </label>
+
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" class="categoryFilter" value="Finance">
+                        Finance
+                    </label>
+
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" class="categoryFilter" value="Design">
+                        Design
+                    </label>
+                </div>
+
+                <h3 class="mb-3 mt-7 font-semibold">Job Type</h3>
+
+                <div class="space-y-3">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" class="typeFilter" value="Full Time">
+                        Full Time
+                    </label>
+
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" class="typeFilter" value="Part Time">
+                        Part Time
+                    </label>
+
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" class="typeFilter" value="Internship">
+                        Internship
+                    </label>
+                </div>
+
+                <button type="button" id="clearFilters"
+                    class="mt-7 w-full rounded-md border border-blue-700 px-4 py-2 font-semibold text-blue-700 hover:bg-blue-50">
+                    Clear Filters
+                </button>
+
+            </aside>
+
+            <!-- Job Results -->
+            <section class="md:col-span-3">
+
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold">Available Jobs</h2>
+                    <span id="jobCount" class="text-sm text-slate-500">
+                        Loading...
+                    </span>
+                </div>
+
+                <div id="jobsContainer" class="mt-5 space-y-5">
+                    <p class="text-slate-500">Loading jobs...</p>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 bg-white px-5 py-6 text-center text-sm text-slate-500">
+        © This is Job Portal Assignment
+    </footer>
+
+    <script>
+
+        let allJobs = [];
+
+        const keywordInput = document.getElementById("keyword");
+        const cityInput = document.getElementById("city");
+        const jobsContainer = document.getElementById("jobsContainer");
+        const jobCount = document.getElementById("jobCount");
+
+        // Load jobs from MongoDB
+        async function loadJobs() {
+            try {
+                const response = await fetch("/api/jobs");
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch jobs");
+                }
+
+                const result = await response.json();
+
+                allJobs = result.jobs || [];
+
+                // Read search values from homepage URL
+                const params = new URLSearchParams(window.location.search);
+
+                keywordInput.value = params.get("keyword") || "";
+                cityInput.value = params.get("city") || "";
+
+                const category = params.get("category");
+
+                if (category) {
+                    document.querySelectorAll(".categoryFilter").forEach(box => {
+                        if (box.value.toLowerCase() === category.toLowerCase()) {
+                            box.checked = true;
+                        }
+                    });
+                }
+
+                filterJobs();
+
+            } catch (error) {
+                jobCount.textContent = "Unable to load jobs";
+                jobsContainer.textContent =
+                    "Please check your server and refresh the page.";
+
+                console.error(error);
+            }
+        }
+
+        // Filter jobs
+        function filterJobs() {
+
+            const keyword = keywordInput.value.trim().toLowerCase();
+            const city = cityInput.value.trim().toLowerCase();
+
+            const selectedCategories = Array.from(
+                document.querySelectorAll(".categoryFilter:checked")
+            ).map(box => box.value.toLowerCase());
+
+            const selectedTypes = Array.from(
+                document.querySelectorAll(".typeFilter:checked")
+            ).map(box => box.value.toLowerCase());
+
+            const filteredJobs = allJobs.filter(job => {
+
+                const matchesKeyword =
+                    !keyword ||
+                    job.title.toLowerCase().includes(keyword) ||
+                    job.company.toLowerCase().includes(keyword) ||
+                    job.category.toLowerCase().includes(keyword);
+
+                const matchesCity =
+                    !city ||
+                    job.location.toLowerCase().includes(city);
+
+                const matchesCategory =
+                    selectedCategories.length === 0 ||
+                    selectedCategories.includes(job.category.toLowerCase());
+
+                const matchesType =
+                    selectedTypes.length === 0 ||
+                    selectedTypes.includes((job.jobType || "Full Time").toLowerCase());
+
+                return matchesKeyword &&
+                    matchesCity &&
+                    matchesCategory &&
+                    matchesType;
+            });
+
+            displayJobs(filteredJobs);
+        }
+
+        // Display jobs
+        function displayJobs(jobs) {
+
+            jobsContainer.innerHTML = "";
+            jobCount.textContent = jobs.length + " jobs found";
+
+            if (jobs.length === 0) {
+                jobsContainer.innerHTML =
+                    '<p class="rounded-xl border bg-white p-6 text-slate-500">No jobs found. Try different search filters.</p>';
+                return;
+            }
+
+            jobs.forEach(job => {
+
+                const card = document.createElement("article");
+                card.className =
+                    "rounded-xl border bg-white p-6 shadow-sm";
+
+                const title = document.createElement("h3");
+                title.className = "text-xl font-bold text-blue-700";
+                title.textContent = job.title;
+
+                const company = document.createElement("p");
+                company.className = "mt-2 font-semibold";
+                company.textContent = job.company;
+
+                const location = document.createElement("p");
+                location.className = "mt-1 text-sm text-slate-500";
+                location.textContent = job.location;
+
+                const tags = document.createElement("div");
+                tags.className = "mt-4 flex flex-wrap gap-2";
+
+                const category = document.createElement("span");
+                category.className =
+                    "rounded-full bg-blue-50 px-3 py-1 text-sm text-blue-700";
+                category.textContent = job.category;
+
+                const type = document.createElement("span");
+                type.className =
+                    "rounded-full bg-slate-100 px-3 py-1 text-sm";
+                type.textContent = job.jobType || "Full Time";
+
+                tags.append(category, type);
+
+                const salary = document.createElement("p");
+                salary.className = "mt-4 font-semibold";
+                salary.textContent =
+                    "Salary: " + (job.salary || "Not Specified");
+
+                const description = document.createElement("p");
+                description.className = "mt-4 text-sm text-slate-600";
+                description.textContent = job.description;
+
+                const link = document.createElement("a");
+                link.href = "details.html?id=" + encodeURIComponent(job._id);
+                link.className =
+                    "mt-5 inline-block rounded-md bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800";
+                link.textContent = "View Details";
+
+                card.append(
+                    title,
+                    company,
+                    location,
+                    tags,
+                    salary,
+                    description,
+                    link
+                );
+
+                jobsContainer.appendChild(card);
+
+            });
+        }
+
+        // Search form
+        document.getElementById("searchForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            filterJobs();
+        });
+
+        // Category filters
+        document.querySelectorAll(".categoryFilter").forEach(box => {
+            box.addEventListener("change", filterJobs);
+        });
+
+        // Job type filters
+        document.querySelectorAll(".typeFilter").forEach(box => {
+            box.addEventListener("change", filterJobs);
+        });
+
+        // Clear filters
+        document.getElementById("clearFilters").addEventListener("click", function() {
+
+            keywordInput.value = "";
+            cityInput.value = "";
+
+            document.querySelectorAll(
+                ".categoryFilter, .typeFilter"
+            ).forEach(box => {
+                box.checked = false;
+            });
+
+            filterJobs();
+        });
+
+        // Start
+        loadJobs();
+
+    </script>
+
+</body>
+</html>
+
+
